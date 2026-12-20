@@ -13,12 +13,11 @@ export function init(dotNetRef, stageEl, panelEl) {
         processScrollIntent: function (deltaY, e) {
             const isOpen = panelEl.classList.contains('open');
 
-            // stageEl is the element that actually scrolls now (the banner
-            // scrolls away with the page), so check its scroll position -
-            // panelEl no longer scrolls internally once open.
-            const isAtTop = stageEl.scrollTop <= 0;
+            // Check both stageEl and any outer document scroll so closing triggers reliably
+            const docScrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+            const isAtTop = stageEl.scrollTop <= 0 && docScrollTop <= 0;
 
-            // Block native scroll if the panel is NOT open, 
+            // Block native scroll if the panel is NOT open,
             // OR if it IS open but we are at the very top and trying to scroll up to close it.
             if (!isOpen || (isAtTop && deltaY < 0)) {
                 if (e.cancelable) {
@@ -47,8 +46,29 @@ export function init(dotNetRef, stageEl, panelEl) {
             handler.processScrollIntent(deltaY, e);
         },
         resetScroll: function () {
-            // stageEl is the real scroll container now.
-            stageEl.scrollTo({ top: 0, behavior: 'smooth' });
+            const scrollToTop = () => {
+                stageEl.scrollTop = 0;
+                stageEl.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                document.documentElement.scrollTop = 0;
+                document.body.scrollTop = 0;
+
+                if (panelEl) panelEl.scrollTop = 0;
+
+                // Also reset any scrollable parent wrapper (e.g., MainLayout <main>)
+                let parent = stageEl.parentElement;
+                while (parent) {
+                    if (parent.scrollTop > 0) {
+                        parent.scrollTop = 0;
+                    }
+                    parent = parent.parentElement;
+                }
+            };
+
+            scrollToTop();
+            // Run once more after Blazor re-renders the expanded photo-stage
+            requestAnimationFrame(scrollToTop);
         }
     };
 

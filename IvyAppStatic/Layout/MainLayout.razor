@@ -1,9 +1,11 @@
 ﻿@inherits LayoutComponentBase
+@implements IAsyncDisposable
+@inject IJSRuntime JS
 
 <div class="page-container">
-    <header class="top-navigation-bar">
+    <header id="site-header" class="top-navigation-bar">
         <div class="logo">
-            <img src="/images/Logo/logo.png" alt="Ivy Fisher Eventing" class="logo-img" />
+            <img src="images/Logo/logo.png" alt="Ivy Fisher Eventing" class="logo-img" />
         </div>
 
         <nav class="horizontal-nav">
@@ -14,4 +16,39 @@
     <main class="content-area">
         @Body
     </main>
+
+    <footer id="site-footer">
+        <SiteFooter />
+    </footer>
 </div>
+
+@code {
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _subscription;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        _module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/layoutMetrics.js");
+        _subscription = await _module.InvokeAsync<IJSObjectReference>(
+            "observeLayoutChrome",
+            "#site-header",
+            "#site-footer"
+        );
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_subscription is not null)
+        {
+            await _subscription.InvokeVoidAsync("dispose");
+            await _subscription.DisposeAsync();
+        }
+
+        if (_module is not null)
+        {
+            await _module.DisposeAsync();
+        }
+    }
+}

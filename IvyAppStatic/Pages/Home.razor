@@ -54,7 +54,6 @@
 
     </section>
 
-    <SiteFooter />
 </div>
 
 @code {
@@ -66,7 +65,7 @@
     // Transition lock: ignores wheel momentum while the panel animates.
     // TransitionMs must be slightly above --panel-duration in the CSS (0.6s).
     private bool isTransitioning = false;
-    private const int TransitionMs = 650;
+    private const int TransitionMs = 400;
 
     private ElementReference stageRef;
     private ElementReference panelRef;

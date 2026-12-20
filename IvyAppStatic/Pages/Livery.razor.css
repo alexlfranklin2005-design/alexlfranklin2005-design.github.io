@@ -10,7 +10,6 @@
     display: flex;
     flex-direction: column;
     gap: 1.5rem; /* Space between the back button and the title */
-    margin-bottom: 3.5rem;
 }
 
 .livery-back-bar {
@@ -26,7 +25,6 @@
     text-decoration: none;
     font-weight: 600;
     font-size: 0.95rem;
-    text-transform: uppercase;
     letter-spacing: 0.05em;
     transition: color 0.2s ease, transform 0.2s ease;
 }

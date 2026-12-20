@@ -11,7 +11,7 @@
                     <line x1="19" y1="12" x2="5" y2="12"></line>
                     <polyline points="12 19 5 12 12 5"></polyline>
                 </svg>
-                <span>Services</span>
+                <span>Back to Services</span>
             </a>
         </div>
 
@@ -20,7 +20,7 @@
             <h1 class="livery-title">HORSE SALES &amp; OWNERSHIP</h1>
             <p class="livery-subheading">Sourcing, producing, and selling top quality horses</p>
         </div>
-     </div>
+    </div>
 
     <!-- Intro Section: Photo Left, Description Right -->
     <section class="livery-intro">
@@ -30,7 +30,7 @@
         <div class="livery-intro__copy">
             <h2 class="livery-heading">Ownership</h2>
             <p>
-                Ivy is always welcoming new prospects of owners for her current string of horses, offering a range of different share packages, from small percentages to full ownership. Packages will include individual plans for each horse and catering to owners preferences. We strive to create opportunities for owner involvement in both training and competitions. 
+                Ivy is always welcoming new prospects of owners for her current string of horses, offering a range of different share packages, from small percentages to full ownership. Packages will include individual plans for each horse and catering to owners preferences. We strive to create opportunities for owner involvement in both training and competitions.
             </p>
             <h2 class="livery-heading">Sales</h2>
             <p>
@@ -44,7 +44,6 @@
         <div class="sales-listings-header">
             <h3>Current Sale &amp; Ownership Opportunities</h3>
         </div>
-
         @if (horses == null)
         {
             <LoadingSpinner Message="Loading available horses..." />
@@ -60,22 +59,21 @@
             <div class="sales-list">
                 @foreach (var horse in horses)
                 {
-                    <div class="sales-card">
+                    <a href="@($"sales/{horse.Id}")" class="sales-card sales-card--btn">
                         <div class="sales-card__header">
                             <div class="sales-card__title-group">
                                 <h4 class="sales-card__name">@horse.Name</h4>
                                 <span class="sales-card__badge">@horse.SaleType</span>
                             </div>
+                            <span class="sales-card__action" aria-hidden="true">&rarr;</span>
                         </div>
-                        <p class="sales-card__desc">@horse.Description</p>
-                    </div>
+                    </a>
                 }
             </div>
         }
     </section>
 </main>
 
-<SiteFooter />
 
 @code {
     private List<HorseListing>? horses;
@@ -84,8 +82,7 @@
     {
         try
         {
-            horses = await Http.GetFromJsonAsync<List<HorseListing>>(
-                "Data/sales.json")
+            horses = await Http.GetFromJsonAsync<List<HorseListing>>("Data/sales.json")
                 ?? new();
         }
         catch
@@ -96,11 +93,14 @@
 
     private class HorseListing
     {
+        public string Id { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
         public string SaleType { get; set; } = string.Empty;
+        public string Brief { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
+        public List<string> PerformancesOfNote { get; set; } = new();
+        public string PhotoLink { get; set; } = string.Empty;
+        public string YoutubeLink { get; set; } = string.Empty;
         public string Status { get; set; } = "Available";
     }
-
-    private List<HorseListing> newList() => new();
 }

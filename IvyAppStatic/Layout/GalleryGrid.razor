@@ -1,0 +1,195 @@
+﻿@implements IDisposable
+@using System.Net.Http.Json
+@using System.Text.RegularExpressions
+@using System.IO
+@inject HttpClient Http
+
+@if (ShowBackButton)
+{
+    <div class="livery-back-bar">
+        <a href="@BackHref" class="back-link">
+            <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>@BackButtonText</span>
+        </a>
+    </div>
+}
+
+@if (!isReady)
+{
+    <div class="gallery-loading">
+        <LoadingSpinner Message="" />
+        <p class="gallery-loading-text">Loading gallery...</p>
+    </div>
+}
+
+<div class="gallery-container @(isReady ? "gallery-container--ready" : "gallery-container--hidden")">
+    @for (var i = 0; i < Photos.Count; i++)
+    {
+        var photo = Photos[i];
+        var index = i;
+        var isPriority = index < PriorityCount;
+
+        <figure class="gallery-item">
+            <div class="image-wrapper">
+                <img src="@photo.Url"
+                     alt="@photo.Caption"
+                     loading="@(isPriority ? "eager" : "lazy")"
+                     @onload="() => OnImageDone(index)"
+                     @onerror="() => OnImageDone(index)" />
+                @if (ShowCaptions)
+                {
+                    <div class="overlay">
+                        <figcaption class="caption">@photo.Caption</figcaption>
+                    </div>
+                }
+            </div>
+        </figure>
+    }
+</div>
+
+@code {
+    // Gallery is revealed once this many images at the top have loaded
+    private const int PriorityCount = 15;
+
+    // Reveal anyway after this long, so the spinner can never hang
+    private const int FailsafeMs = 10000;
+
+    [Parameter] public string FilePath { get; set; } = "images/Gallery";
+    [Parameter] public bool ShowBackButton { get; set; }
+    [Parameter] public string BackHref { get; set; } = "/";
+    [Parameter] public string BackButtonText { get; set; } = "Back";
+    [Parameter] public bool ShowCaptions { get; set; } = true;
+
+    private List<Photo> Photos = new();
+    private string lastFolder = string.Empty;
+    private CancellationTokenSource? failsafeCts;
+
+    private bool isReady = false;
+    private bool disposed = false;
+    private int doneCount = 0;
+
+    private int Needed => Math.Min(PriorityCount, Photos.Count);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var folder = NormalizeFolder(FilePath);
+        if (folder == lastFolder && Photos.Count > 0) return;
+
+        lastFolder = folder;
+        doneCount = 0;
+        isReady = false;
+
+        CancelFailsafe();
+
+        var manifestUrl = string.IsNullOrEmpty(folder)
+            ? "FileNames.json"
+            : $"{folder}/FileNames.json";
+
+        List<string>? fileNames = null;
+        try
+        {
+            fileNames = await Http.GetFromJsonAsync<List<string>>(manifestUrl);
+        }
+        catch
+        {
+            fileNames = null;
+        }
+
+        if (disposed || folder != lastFolder) return;
+
+        Photos = (fileNames ?? new List<string>())
+            .Where(f => !string.IsNullOrWhiteSpace(f))
+            .OrderBy(f => f)
+            .Select(f =>
+            {
+                var cleanFile = f.Trim().TrimStart('/');
+                var encodedFile = EncodePathSegments(cleanFile);
+                var url = string.IsNullOrEmpty(folder)
+                    ? encodedFile
+                    : $"{folder}/{encodedFile}";
+
+                return new Photo(url, ToCaption(cleanFile));
+            })
+            .ToList();
+
+        if (Needed == 0)
+        {
+            isReady = true;
+            StateHasChanged();
+            return;
+        }
+
+        StartFailsafe();
+    }
+
+    private void StartFailsafe()
+    {
+        CancelFailsafe();
+        var cts = new CancellationTokenSource();
+        failsafeCts = cts;
+        _ = RunFailsafeAsync(cts.Token);
+    }
+
+    private async Task RunFailsafeAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(FailsafeMs, token);
+            if (!disposed && !token.IsCancellationRequested && !isReady)
+            {
+                isReady = true;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (TaskCanceledException)
+        {
+        }
+    }
+
+    private void CancelFailsafe()
+    {
+        failsafeCts?.Cancel();
+        failsafeCts?.Dispose();
+        failsafeCts = null;
+    }
+
+    private void OnImageDone(int index)
+    {
+        // Only the priority images count towards revealing the gallery
+        if (index >= PriorityCount || isReady) return;
+
+        doneCount++;
+        if (doneCount >= Needed)
+        {
+            isReady = true;
+            CancelFailsafe();
+            StateHasChanged();
+        }
+    }
+
+    private static string NormalizeFolder(string folder) =>
+        (folder ?? string.Empty).Trim().Trim('/').Replace('\\', '/');
+
+    private static string EncodePathSegments(string path) =>
+        string.Join("/", path
+            .Split('/', StringSplitOptions.RemoveEmptyEntries)
+            .Select(Uri.EscapeDataString));
+
+    // Converts "Bicton 3 Star L Young Riders 2024_1.jpg" -> "Bicton 3 Star L Young Riders 2024"
+    private static string ToCaption(string file)
+    {
+        var fileName = Path.GetFileName(file.Split('?')[0]);
+        return Regex.Replace(Path.GetFileNameWithoutExtension(fileName), @"_\d+$", "");
+    }
+
+    private record Photo(string Url, string Caption);
+
+    public void Dispose()
+    {
+        disposed = true;
+        CancelFailsafe();
+    }
+}

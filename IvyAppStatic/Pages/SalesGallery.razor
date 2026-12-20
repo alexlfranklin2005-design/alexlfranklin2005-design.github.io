@@ -1,0 +1,56 @@
+﻿@page "/sales/{Id}/gallery"
+@using System.Text.Json
+@using IvyApp.Models
+@inject HttpClient Http
+
+<PageTitle>"Gallery"</PageTitle>
+
+@if (isLoading)
+{
+    <LoadingSpinner Message="Loading gallery..." />
+}
+else if (horse is null || string.IsNullOrWhiteSpace(horse.GalleryLink))
+{
+    <div class="sale-detail-wrapper">
+        <div class="sale-detail-page">
+            <a href="@($"sales/{Id}")" class="back-link">Back to horse details</a>
+            <p>Gallery not available for this horse.</p>
+        </div>
+    </div>
+}
+else
+{
+    <GalleryGrid FilePath="@horse.GalleryLink"
+                 ShowBackButton="true"
+                 BackHref="@($"sales/{horse.Id}")"
+                 BackButtonText="@($"Back to {horse.Name}")"
+                 ShowCaptions="false" />
+}
+
+@code {
+    [Parameter]
+    public string Id { get; set; } = string.Empty;
+
+    private HorseSaleItem? horse;
+    private bool isLoading = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        try
+        {
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var items = await Http.GetFromJsonAsync<List<HorseSaleItem>>("Data/sales.json", options);
+            horse = items?.FirstOrDefault(h =>
+                string.Equals(h.Id, Id, StringComparison.OrdinalIgnoreCase));
+        }
+        catch
+        {
+            horse = null;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}
