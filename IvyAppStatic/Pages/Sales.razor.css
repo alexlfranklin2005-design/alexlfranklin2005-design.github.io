@@ -197,6 +197,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.65rem 1rem;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .sales-card__name {
@@ -298,13 +300,11 @@
 }
 
 @media (max-width: 768px) {
-    .sales-card__header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.5rem;
-    }
-
     .sales-card {
         padding: 1.25rem 1.5rem;
+    }
+
+    .sales-card__header {
+        gap: 0.75rem;
     }
 }
