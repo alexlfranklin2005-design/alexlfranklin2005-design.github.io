@@ -5,8 +5,11 @@
     "saleType": "Ownership Opportunity",
     "price": "",
     "brief": "Smart horse ready to go",
-    "description": "2015 liver chestnut mare by Hermes De Reve out of Lazio. A true yard favourite with genuine championship scope, bold cross-country instincts, and expressive flatwork that catches the eye in every phase. She thrives in a structured routine, travels effortlessly, and is aimed at the U25 National Championships at Bramham. Open to ownership shares or syndication opportunities to stay in full competition work on the yard.",
-    "performancesOfNote": [],
+    "description": "2015 liver chestnut mare by Hermes De Reve out of Lazio. Bali is a yard favourite with her labrador like personality, she loves every part of being an event horse and is a true professional, having had her from a young horse purchased from Vere Philips, we have developed a strong partnership. She will aim towards the U25 National Championships at Bramham in June and gain some more mileage at 4* level throughout 2027, hoping to be 5* qualified by 2028. She is currently available for Syndication or ownership opportunities for those who are equally as excited as we are about our future together.",
+    "performancesOfNote": [
+      "10th Young Rider European Championships CH-EU-3*L 2026",
+      "8th Bicton Young Rider National Championships 3*L 2026"
+    ],
     "galleryLink": "images/Sales/Bali",
     "youtubeLink": ""
   },
@@ -14,10 +17,10 @@
   {
     "id": "nelly",
     "name": "Tick Tock ELM (Nelly)",
-    "saleType": "For Sale",
-    "price": "£20,000",
-    "brief": "Talented 2021 bay mare by Conticco",
-    "description": "2021 bay mare by Conticco. A talented young horse with a calm, trainable temperament, balanced paces, and a natural athletic attitude toward her work. She takes everything in her stride at home and out and about, showing real promise for a rider looking to produce a quality mare up the grades. Ticks all the boxes for an exciting future in eventing.",
+    "saleType": "Producing for Sale",
+    "price": "£30,000",
+    "brief": "Talented young event type",
+    "description": "2021 bay mare by Conticco. Nelly is a beautiful stamp of a horse and has a very sweet temperament, she is green for her age but has already come on leaps an bounds this winter and we plan to do a bit of jumping before the season starts.",
     "performancesOfNote": [],
     "galleryLink": "images/Sales/Nelly",
     "youtubeLink": ""
@@ -25,11 +28,11 @@
 
   {
     "id": "daisy",
-    "name": "Daisy (daisy)",
+    "name": "Killaloe Baroness (daisy)",
     "saleType": "For Sale",
-    "price": "£30,000",
-    "brief": "To be filled",
-    "description": "To be filled",
+    "price": "£20,000",
+    "brief": "Super all-rounder",
+    "description": "Daisy is a 2021 dark bay mare by Chelis HC Z who is a pleasure to have on the yard. She ticks every box for someone wanting to continue producing a nice young horse who is straight forward and raedy to crack on with.  ",
     "performancesOfNote": [],
     "galleryLink": "images/Sales/Daisy",
     "youtubeLink": ""
